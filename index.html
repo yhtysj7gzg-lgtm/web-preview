@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>集团经营智慧分析系统原型</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 0 0, rgba(79, 120, 255, 0.25), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(0, 180, 210, 0.2), transparent 55%),
+        linear-gradient(135deg, #050711, #05090f 45%, #060b15 100%);
+      color: #e6f3ff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      backdrop-filter: blur(18px);
+    }
+
+    .sidebar {
+      width: 220px;
+      padding: 18px 18px 20px;
+      border-right: 1px solid rgba(108, 138, 190, 0.4);
+      background:
+        radial-gradient(circle at 0 0, rgba(80, 140, 255, 0.35), transparent 45%),
+        linear-gradient(180deg, rgba(5, 9, 22, 0.98), rgba(4, 10, 25, 0.98));
+      box-shadow:
+        8px 0 26px rgba(0, 0, 0, 0.6),
+        0 0 40px rgba(0, 40, 120, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      z-index: 2;
+    }
+
+    .sidebar-logo {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      background: conic-gradient(from 200deg, #3cf, #7af, #5ff, #3cf);
+      box-shadow:
+        0 0 12px rgba(113, 210, 255, 0.95),
+        0 0 22px rgba(30, 130, 255, 0.9);
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #7f99cb;
+      margin-top: 6px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-item {
+      border-radius: 10px;
+      border: 1px solid rgba(98, 138, 210, 0.55);
+      background: radial-gradient(circle at 0 0, rgba(56, 112, 210, 0.5), transparent 60%),
+                  rgba(10, 18, 40, 0.96);
+      color: #e7f1ff;
+      font-size: 13px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .sidebar-item span {
+      font-size: 11px;
+      color: #93b6ff;
+      opacity: 0.9;
+    }
+
+    .sidebar-item:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 20px rgba(81, 149, 255, 0.9),
+        0 0 36px rgba(0, 80, 180, 0.9);
+    }
+
+    .sidebar-item.active {
+      border-color: rgba(255, 225, 140, 1);
+      background: radial-gradient(circle at 30% -10%, rgba(255, 214, 119, 0.5), transparent 65%),
+                  rgba(18, 24, 48, 0.98);
+      box-shadow:
+        0 0 20px rgba(255, 218, 140, 1),
+        0 0 44px rgba(255, 192, 80, 0.95);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: #7a8db3;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+
+    .main {
+      flex: 1;
+      padding: 16px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .main-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(40, 60, 100, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(40, 60, 100, 0.2) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.27;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .main-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+    }
+
+    .top-title-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 240px;
+      padding: 10px 14px;
+    }
+
+    .top-title {
+      font-size: 20px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .top-subtitle {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #9fb4df;
+    }
+
+    .top-subtitle span {
+      color: #53d6ff;
+    }
+
+    .kpi-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      border-radius: 12px;
+      border: 1px solid rgba(104, 148, 210, 0.7);
+      background:
+        radial-gradient(circle at 0 0, rgba(120, 180, 255, 0.35), transparent 60%),
+        rgba(8, 16, 38, 0.95);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow:
+        0 0 16px rgba(0, 0, 0, 0.9),
+        0 0 30px rgba(0, 70, 160, 0.8);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: #8ba3cf;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: #f4fbff;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: #98c9ff;
+    }
+
+    .kpi-change {
+      font-size: 11px;
+      color: #7ee6b0;
+    }
+
+    .kpi-change.negative {
+      color: #ff8a8a;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2.1fr 1.1fr;
+      grid-auto-rows: minmax(0, 1fr);
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .panel {
+      border-radius: 14px;
+      border: 1px solid rgba(94, 132, 200, 0.7);
+      background:
+        radial-gradient(circle at 0 0, rgba(110, 170, 255, 0.3), transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(24, 210, 190, 0.18), transparent 55%),
+        rgba(4, 10, 26, 0.96);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow:
+        0 0 22px rgba(0, 0, 0, 0.9),
+        0 0 34px rgba(0, 60, 160, 0.9);
+      min-height: 0;
+    }
+
+    .panel.header-wide {
+      grid-column: 1 / -1;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #c7ddff;
+    }
+
+    .panel-subtitle {
+      font-size: 11px;
+      color: #8fa8d6;
+    }
+
+    .chart {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .panel-half {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .alerts {
+      flex: 1;
+      overflow: auto;
+      padding-right: 6px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .alert-item {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(120, 180, 255, 0.6);
+      background: rgba(8, 28, 60, 0.9);
+      color: #d8e8ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-item.warning {
+      border-color: rgba(255, 120, 120, 0.95);
+      background: radial-gradient(circle at 0 0, rgba(255, 120, 120, 0.3), transparent 65%),
+                  rgba(40, 10, 18, 0.96);
+      box-shadow:
+        0 0 18px rgba(255, 80, 80, 0.95),
+        0 0 32px rgba(150, 20, 20, 0.9);
+      color: #ffecec;
+    }
+
+    .alert-tag {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 180, 180, 0.9);
+      color: #ffe2e2;
+    }
+
+    .alert-safe {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(110, 215, 165, 0.9);
+      background: radial-gradient(circle at 0 0, rgba(110, 215, 165, 0.3), transparent 60%),
+                  rgba(10, 36, 36, 0.96);
+      color: #d6ffea;
+      box-shadow:
+        0 0 14px rgba(110, 215, 165, 0.9),
+        0 0 26px rgba(24, 120, 90, 0.9);
+    }
+
+    .ai-summary {
+      flex: 1;
+      font-size: 13px;
+      color: #c6dcff;
+      line-height: 1.7;
+      overflow: auto;
+    }
+
+    .ai-summary-highlight {
+      color: #ffdf7a;
+    }
+
+    .ai-summary-risk {
+      color: #ff9b9b;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        display: none;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+        grid-auto-rows: minmax(0, 1fr);
+      }
+
+      .top-bar {
+        flex-direction: column;
+      }
+
+      .kpi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-mark"></div>
+        <div>GROUP INSIGHT</div>
+      </div>
+      <div class="sidebar-section-title">事业部</div>
+      <div class="sidebar-nav">
+        <button class="sidebar-item" data-unit-id="group">
+          集团整体
+          <span>HQ</span>
+        </button>
+        <button class="sidebar-item" data-unit-id="manufacturing">
+          制造事业部
+          <span>Manufacturing</span>
+        </button>
+        <button class="sidebar-item" data-unit-id="trading">
+          贸易事业部
+          <span>Trading</span>
+        </button>
+        <button class="sidebar-item" data-unit-id="service">
+          服务事业部
+          <span>Service</span>
+        </button>
+      </div>
+      <div class="sidebar-footer">
+        集团经营智慧分析原型<br>
+        数据为 Mock 演示，仅供方案展示使用。
+      </div>
+    </aside>
+    <main class="main">
+      <div class="main-grid-overlay"></div>
+      <div class="main-inner">
+        <header class="top-bar">
+          <div class="top-title-block">
+            <div class="top-title">集团经营智慧分析</div>
+            <div class="top-subtitle">
+              集团经营驾驶舱 · <span>Mock 数据演示</span>
+            </div>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <div class="kpi-label">年度总营收</div>
+              <div class="kpi-value" id="kpiRevenue"></div>
+              <div class="kpi-sub" id="kpiRevenueBudget"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">年度净利润</div>
+              <div class="kpi-value" id="kpiProfit"></div>
+              <div class="kpi-sub" id="kpiProfitBudget"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">预算达成率</div>
+              <div class="kpi-value" id="kpiBudgetRate"></div>
+              <div class="kpi-sub" id="kpiBudgetDetail"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">同比 / 环比</div>
+              <div class="kpi-value" id="kpiGrowth"></div>
+              <div class="kpi-sub" id="kpiGrowthDetail"></div>
+            </div>
+          </div>
+        </header>
+        <section class="content-grid">
+          <div class="panel panel-half">
+            <div class="panel-header">
+              <div class="panel-title">营收与利润趋势</div>
+              <div class="panel-subtitle" id="trendSubtitle"></div>
+            </div>
+            <div id="trendChart" class="chart"></div>
+          </div>
+          <div class="panel panel-half">
+            <div class="panel-header">
+              <div class="panel-title">板块利润贡献度</div>
+              <div class="panel-subtitle" id="segmentSubtitle"></div>
+            </div>
+            <div id="segmentChart" class="chart"></div>
+          </div>
+          <div class="panel panel-half">
+            <div class="panel-header">
+              <div class="panel-title">预警中心</div>
+            </div>
+            <div class="alerts" id="alertCenter"></div>
+          </div>
+          <div class="panel panel-half">
+            <div class="panel-header">
+              <div class="panel-title">AI 简评</div>
+            </div>
+            <div class="ai-summary" id="aiSummary"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <script>
+    const unitButtons = Array.from(document.querySelectorAll(".sidebar-item"));
+    const kpiRevenue = document.getElementById("kpiRevenue");
+    const kpiRevenueBudget = document.getElementById("kpiRevenueBudget");
+    const kpiProfit = document.getElementById("kpiProfit");
+    const kpiProfitBudget = document.getElementById("kpiProfitBudget");
+    const kpiBudgetRate = document.getElementById("kpiBudgetRate");
+    const kpiBudgetDetail = document.getElementById("kpiBudgetDetail");
+    const kpiGrowth = document.getElementById("kpiGrowth");
+    const kpiGrowthDetail = document.getElementById("kpiGrowthDetail");
+    const trendSubtitle = document.getElementById("trendSubtitle");
+    const segmentSubtitle = document.getElementById("segmentSubtitle");
+    const alertCenter = document.getElementById("alertCenter");
+    const aiSummary = document.getElementById("aiSummary");
+
+    const trendChart = echarts.init(document.getElementById("trendChart"));
+    const segmentChart = echarts.init(document.getElementById("segmentChart"));
+
+    const MOCK_DATA = {
+      group: {
+        name: "集团整体",
+        currencyUnit: "亿元",
+        yearRevenue: 125.4,
+        budgetRevenue: 140,
+        yearProfit: 18.6,
+        budgetProfit: 20.5,
+        revenueYoY: 0.12,
+        revenueMoM: 0.03,
+        profitYoY: 0.16,
+        profitMoM: 0.04,
+        monthlyRevenue: [7.5, 8.2, 9.1, 9.6, 10.3, 10.9, 11.2, 11.8, 12.5, 13.2, 10.8, 10.3],
+        monthlyProfit: [0.9, 1.1, 1.3, 1.4, 1.5, 1.6, 1.7, 1.82, 1.9, 2.1, 1.7, 1.58],
+        segments: [
+          { name: "制造", value: 8.1 },
+          { name: "贸易", value: 5.2 },
+          { name: "服务", value: 3.5 }
+        ]
+      },
+      manufacturing: {
+        name: "制造事业部",
+        currencyUnit: "亿元",
+        yearRevenue: 68.2,
+        budgetRevenue: 75,
+        yearProfit: 8.1,
+        budgetProfit: 9.0,
+        revenueYoY: 0.09,
+        revenueMoM: 0.02,
+        profitYoY: 0.14,
+        profitMoM: 0.03,
+        monthlyRevenue: [3.8, 4.1, 4.3, 4.7, 5.2, 5.5, 5.7, 6.0, 6.3, 6.5, 5.4, 5.1],
+        monthlyProfit: [0.42, 0.46, 0.5, 0.55, 0.6, 0.66, 0.7, 0.74, 0.78, 0.83, 0.69, 0.63],
+        segments: [
+          { name: "核心工厂", value: 5.4 },
+          { name: "智能制造", value: 1.9 },
+          { name: "零部件", value: 0.8 }
+        ]
+      },
+      trading: {
+        name: "贸易事业部",
+        currencyUnit: "亿元",
+        yearRevenue: 32.6,
+        budgetRevenue: 40,
+        yearProfit: 5.2,
+        budgetProfit: 6.0,
+        revenueYoY: 0.05,
+        revenueMoM: -0.01,
+        profitYoY: 0.06,
+        profitMoM: -0.02,
+        monthlyRevenue: [2.1, 2.3, 2.6, 2.8, 3.0, 3.2, 3.3, 3.4, 3.6, 3.6, 2.9, 2.8],
+        monthlyProfit: [0.26, 0.29, 0.33, 0.36, 0.39, 0.42, 0.45, 0.47, 0.49, 0.49, 0.4, 0.38],
+        segments: [
+          { name: "国内贸易", value: 2.7 },
+          { name: "国际贸易", value: 1.9 },
+          { name: "供应链金融", value: 0.6 }
+        ]
+      },
+      service: {
+        name: "服务事业部",
+        currencyUnit: "亿元",
+        yearRevenue: 24.6,
+        budgetRevenue: 25,
+        yearProfit: 4.1,
+        budgetProfit: 4.2,
+        revenueYoY: 0.18,
+        revenueMoM: 0.05,
+        profitYoY: 0.2,
+        profitMoM: 0.06,
+        monthlyRevenue: [1.6, 1.8, 2.0, 2.1, 2.4, 2.7, 2.8, 2.9, 3.0, 3.1, 2.5, 2.4],
+        monthlyProfit: [0.22, 0.25, 0.28, 0.3, 0.33, 0.36, 0.38, 0.39, 0.41, 0.43, 0.36, 0.34],
+        segments: [
+          { name: "运维服务", value: 1.8 },
+          { name: "咨询顾问", value: 1.4 },
+          { name: "数字化服务", value: 0.9 }
+        ]
+      }
+    };
+
+    function formatAmount(value, unit) {
+      return value.toFixed(1) + unit;
+    }
+
+    function formatPercent(value) {
+      const percent = value * 100;
+      const formatted = percent.toFixed(1) + "%";
+      return percent > 0 ? "+" + formatted : formatted;
+    }
+
+    function formatPercentPlain(value) {
+      return (value * 100).toFixed(1) + "%";
+    }
+
+    function computeDerivedMetrics(base) {
+      const revenueBudgetRate = base.yearRevenue / base.budgetRevenue;
+      const profitBudgetRate = base.yearProfit / base.budgetProfit;
+      const totalBudgetRate = (revenueBudgetRate + profitBudgetRate) / 2;
+      return {
+        revenueBudgetRate,
+        profitBudgetRate,
+        totalBudgetRate
+      };
+    }
+
+    function updateKpis(unitId) {
+      const data = MOCK_DATA[unitId];
+      const derived = computeDerivedMetrics(data);
+      kpiRevenue.textContent = formatAmount(data.yearRevenue, data.currencyUnit);
+      kpiRevenueBudget.textContent = "预算 " + formatAmount(data.budgetRevenue, data.currencyUnit);
+      kpiProfit.textContent = formatAmount(data.yearProfit, data.currencyUnit);
+      kpiProfitBudget.textContent = "预算 " + formatAmount(data.budgetProfit, data.currencyUnit);
+      kpiBudgetRate.textContent = formatPercentPlain(derived.totalBudgetRate);
+      kpiBudgetDetail.textContent = "营收 " + formatPercentPlain(derived.revenueBudgetRate) + " · 利润 " + formatPercentPlain(derived.profitBudgetRate);
+      const yoyAvg = (data.revenueYoY + data.profitYoY) / 2;
+      const momAvg = (data.revenueMoM + data.profitMoM) / 2;
+      kpiGrowth.textContent = formatPercentPlain(yoyAvg);
+      const yoyText = "营收 " + formatPercent(data.revenueYoY) + "，利润 " + formatPercent(data.profitYoY);
+      const momText = "环比 " + formatPercent(data.revenueMoM) + " / " + formatPercent(data.profitMoM);
+      kpiGrowthDetail.textContent = yoyText + "；" + momText;
+    }
+
+    function renderTrendChart(unitId) {
+      const data = MOCK_DATA[unitId];
+      trendSubtitle.textContent = data.name + " · 按月汇总";
+      const months = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+      const option = {
+        tooltip: {
+          trigger: "axis"
+        },
+        legend: {
+          data: ["营收", "净利润"],
+          textStyle: {
+            color: "#cbd6ff"
+          }
+        },
+        grid: {
+          left: "3%",
+          right: "3%",
+          top: 40,
+          bottom: 24,
+          containLabel: true
+        },
+        xAxis: {
+          type: "category",
+          data: months,
+          axisLine: {
+            lineStyle: {
+              color: "#50628f"
+            }
+          },
+          axisLabel: {
+            color: "#9fb4ff"
+          }
+        },
+        yAxis: {
+          type: "value",
+          axisLine: {
+            lineStyle: {
+              color: "#50628f"
+            }
+          },
+          splitLine: {
+            lineStyle: {
+              color: "rgba(80, 100, 150, 0.4)"
+            }
+          },
+          axisLabel: {
+            color: "#9fb4ff"
+          }
+        },
+        series: [
+          {
+            name: "营收",
+            type: "line",
+            smooth: true,
+            symbol: "circle",
+            symbolSize: 6,
+            itemStyle: {
+              color: "#4fd2ff"
+            },
+            areaStyle: {
+              color: "rgba(79, 210, 255, 0.18)"
+            },
+            data: data.monthlyRevenue
+          },
+          {
+            name: "净利润",
+            type: "line",
+            smooth: true,
+            symbol: "circle",
+            symbolSize: 6,
+            itemStyle: {
+              color: "#ffdf7a"
+            },
+            areaStyle: {
+              color: "rgba(255, 223, 122, 0.14)"
+            },
+            data: data.monthlyProfit
+          }
+        ]
+      };
+      trendChart.setOption(option, true);
+    }
+
+    function renderSegmentChart(unitId) {
+      const data = MOCK_DATA[unitId];
+      segmentSubtitle.textContent = data.name + " · 各板块利润占比";
+      const option = {
+        tooltip: {
+          trigger: "item",
+          formatter: "{b}: {c}亿元 ({d}%)"
+        },
+        legend: {
+          bottom: 0,
+          textStyle: {
+            color: "#cbd6ff"
+          }
+        },
+        series: [
+          {
+            name: "板块利润",
+            type: "pie",
+            radius: ["35%", "65%"],
+            center: ["50%", "45%"],
+            avoidLabelOverlap: true,
+            label: {
+              color: "#e5f0ff"
+            },
+            labelLine: {
+              lineStyle: {
+                color: "rgba(180, 200, 255, 0.8)"
+              }
+            },
+            itemStyle: {
+              shadowBlur: 12,
+              shadowOffsetX: 0,
+              shadowColor: "rgba(0, 0, 0, 0.6)"
+            },
+            data: data.segments
+          }
+        ]
+      };
+      segmentChart.setOption(option, true);
+    }
+
+    function renderAlerts(unitId) {
+      const data = MOCK_DATA[unitId];
+      const derived = computeDerivedMetrics(data);
+      alertCenter.innerHTML = "";
+      const alerts = [];
+      if (derived.revenueBudgetRate < 0.8) {
+        alerts.push({
+          label: "营收预算偏低",
+          value: "营收预算达成率 " + formatPercentPlain(derived.revenueBudgetRate)
+        });
+      }
+      if (derived.profitBudgetRate < 0.8) {
+        alerts.push({
+          label: "利润预算偏低",
+          value: "利润预算达成率 " + formatPercentPlain(derived.profitBudgetRate)
+        });
+      }
+      if (data.revenueYoY < 0) {
+        alerts.push({
+          label: "营收同比下滑",
+          value: "同比 " + formatPercent(data.revenueYoY)
+        });
+      }
+      if (data.profitYoY < 0) {
+        alerts.push({
+          label: "利润同比下滑",
+          value: "同比 " + formatPercent(data.profitYoY)
+        });
+      }
+      if (alerts.length === 0) {
+        const safe = document.createElement("div");
+        safe.className = "alert-safe";
+        safe.textContent = data.name + " 当前各项指标整体在安全区间内，未触发红色预警。";
+        alertCenter.appendChild(safe);
+        return;
+      }
+      alerts.forEach(item => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "alert-item warning";
+        const text = document.createElement("div");
+        text.textContent = item.value;
+        const tag = document.createElement("div");
+        tag.className = "alert-tag";
+        tag.textContent = item.label;
+        wrapper.appendChild(text);
+        wrapper.appendChild(tag);
+        alertCenter.appendChild(wrapper);
+      });
+    }
+
+    function renderAiSummary(unitId) {
+      const data = MOCK_DATA[unitId];
+      const derived = computeDerivedMetrics(data);
+      const revenueRate = derived.revenueBudgetRate;
+      const profitRate = derived.profitBudgetRate;
+      const yoyAvg = (data.revenueYoY + data.profitYoY) / 2;
+      const riskTexts = [];
+      if (revenueRate < 0.8) {
+        riskTexts.push("营收预算执行偏弱");
+      }
+      if (profitRate < 0.8) {
+        riskTexts.push("利润兑现存在缺口");
+      }
+      if (data.revenueMoM < 0 || data.profitMoM < 0) {
+        riskTexts.push("短期动能有所放缓");
+      }
+      const riskSummary = riskTexts.length > 0 ? "整体存在 " + riskTexts.join("、") + " 的风险点。" : "整体运行在可控区间内，短期风险可控。";
+      const growthTone = yoyAvg >= 0.1 ? "同比保持双位数增长，增长质量较好。" : yoyAvg >= 0 ? "同比小幅正向，处于稳健恢复阶段。" : "同比仍为负值，需关注修复节奏与结构。";
+      const budgetTone = derived.totalBudgetRate >= 1 ? "年度预算已基本完成，可适度冲刺增量空间。" : derived.totalBudgetRate >= 0.9 ? "预算进度略有滞后，但通过结构调整仍有望达成。" : "预算完成度偏低，需要滚动复盘分解到月度与重点项目。";
+      aiSummary.innerHTML =
+        data.name +
+        " 当前年度累计营收约 <span class=\"ai-summary-highlight\">" +
+        formatAmount(data.yearRevenue, data.currencyUnit) +
+        "</span>，净利润约 <span class=\"ai-summary-highlight\">" +
+        formatAmount(data.yearProfit, data.currencyUnit) +
+        "</span>，整体预算达成率约 <span class=\"ai-summary-highlight\">" +
+        formatPercentPlain(derived.totalBudgetRate) +
+        "</span>。" +
+        "从趋势上看，" +
+        growthTone +
+        "预算视角下，" +
+        budgetTone +
+        "在风险维度上，<span class=\"ai-summary-risk\">" +
+        riskSummary +
+        "</span>建议结合板块贡献度，优先加大对盈利能力强、成长性好的板块资源倾斜，同时对低于预算 80% 的指标设定月度跟踪与专项改善行动。";
+    }
+
+    function setActiveUnitButton(unitId) {
+      unitButtons.forEach(btn => {
+        if (btn.getAttribute("data-unit-id") === unitId) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    function renderDashboard(unitId) {
+      updateKpis(unitId);
+      renderTrendChart(unitId);
+      renderSegmentChart(unitId);
+      renderAlerts(unitId);
+      renderAiSummary(unitId);
+      setActiveUnitButton(unitId);
+    }
+
+    unitButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const unitId = btn.getAttribute("data-unit-id");
+        renderDashboard(unitId);
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      trendChart.resize();
+      segmentChart.resize();
+    });
+
+    renderDashboard("group");
+  </script>
+</body>
+</html>
+
